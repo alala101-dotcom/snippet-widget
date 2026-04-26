@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Snippet Widget</title>
+<script src="https://cdn.jsdelivr.net/npm/@monday-com/monday-sdk-js/dist/main.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; height: 100vh; overflow: hidden; }
+  #preview { width: 100%; height: 100vh; border: none; }
+  #empty { display: flex; align-items: center; justify-content: center;
+           height: 100vh; color: #888; font-size: 14px; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+<div id="empty">
+  <p>Add HTML, CSS, and JS in the widget settings panel (⚙️) to see your snippet rendered here.</p>
+</div>
+<iframe id="preview" style="display:none" sandbox="allow-scripts allow-same-origin"></iframe>
+<script>
+  const monday = window.monday;
+  monday.listen("settings", (res) => {
+    const { htmlCode = "", cssCode = "", jsCode = "" } = res.data;
+    if (!htmlCode && !cssCode && !jsCode) return;
+    document.getElementById("empty").style.display = "none";
+    document.getElementById("preview").style.display = "block";
+    document.getElementById("preview").srcdoc = `<!DOCTYPE html>
+<html><head><style>${cssCode}</style></head>
+<body>${htmlCode}
+<script>try{${jsCode}}catch(e){document.body.innerHTML+='<pre style="color:red">'+e+'</pre>'}<\/script>
+</body></html>`;
+  });
+  monday.execute("valueCreatedForUser");
+</script>
+</body>
+</html>
